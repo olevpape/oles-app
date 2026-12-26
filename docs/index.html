@@ -55,7 +55,7 @@ a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #fff;outli
 dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:0;border-radius:24px;background:#17131f;color:#fff}
 dialog::backdrop{background:#050509cc}
 dialog h2{margin:0 0 8px;font:800 24px/1.15 var(--laut);letter-spacing:-.03em}dialog p{margin:0 0 14px}
-dialog label{display:block;font-weight:700;margin-bottom:6px}
+dialog label{display:block;font-weight:700;margin:14px 0 6px}
 dialog input,dialog textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid #6b6378;border-radius:14px;background:#0b0a10;color:#fff;font:16px/1.4 inherit;font-family:inherit}
 dialog textarea{height:96px;font-size:13px;word-break:break-all;resize:none}
 dialog .reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
@@ -83,10 +83,11 @@ dialog button.los{background:#ffd23f;color:#0b0a10}
 </main>
 <section id="center" hidden><div id="kopf"><a href="#start"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg>Start</a><h2 id="titel"></h2><a id="einzeln" target="_blank" rel="noopener">Original</a></div><p id="hinweis" role="status" hidden></p><div id="buehne"></div></section>
 <div id="blitz"></div>
-<dialog id="dlg" aria-labelledby="dtitel"><h2 id="dtitel">Entsperren</h2>
-<form id="dform"><p>Beides bleibt auf diesem Gerät. Schick den Schlüssel nie in einen Chat.</p><label for="repo">Daten-Repository</label><input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="konto/repository" style="margin-bottom:14px"><label for="token">GitHub-Schlüssel</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="reihe"><button class="los">Verbinden</button></div></form>
-<div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="trennen" type="button">Gerät trennen</button></div></div>
-<p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button></div></dialog>
+<dialog id="dlg" aria-labelledby="dtitel"><h2 id="dtitel">Anmelden</h2>
+<form id="login" hidden><input type="text" name="username" autocomplete="username" value="Orbit" hidden><label for="pw">Passwort</label><input id="pw" name="password" type="password" autocomplete="current-password" required><div class="reihe"><button class="los">Anmelden</button></div></form>
+<form id="dform" hidden><p>Das machst du nur einmal je Gerät. Danach reicht dein Passwort. Schick weder Schlüssel noch Passwort in einen Chat.</p><label for="repo">Daten-Repository</label><input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="konto/repository"><label for="token">GitHub-Schlüssel</label><input id="token" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…" style="-webkit-text-security:disc"><input type="text" name="username" autocomplete="username" value="Orbit" hidden><label for="pwneu">Neues Passwort für diese App, mindestens 10 Zeichen</label><input id="pwneu" name="password" type="password" autocomplete="new-password"><div class="reihe"><button class="los">Einrichten</button></div></form>
+<div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="abmelden" type="button">Abmelden</button></div></div>
+<p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button><button id="trennen" type="button">Gerät zurücksetzen</button></div></dialog>
 <script type="module">
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Neutrale Planeten. Namen, Symbole und Adressen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
@@ -96,7 +97,7 @@ let ich={};
 const sym=p=>`<svg class="i" viewBox="0 0 26 26" aria-hidden="true"><path d="${p}"/></svg>`;
 const tag=()=>new Date().toLocaleDateString('sv-SE');
 function heuteAuf(){try{const s=JSON.parse(localStorage.getItem('module'));if(s?.tag===tag()&&Array.isArray(s.auf))return s.auf.filter(i=>C.some(c=>c.id===i))}catch(_){}return[]}
-let Daten=null,bereit=false,aktiv=null,feiern=false,W=null,zuletzt=0;
+let Daten=null,bereit=false,eingerichtet=false,aktiv=null,feiern=false,W=null,zuletzt=0;
 const esc=x=>String(x??'').replace(/[&<>"']/g,z=>'&#'+z.charCodeAt(0)+';');
 let marken=[];
 function beschriften(){
@@ -166,7 +167,7 @@ function folgen(){if(!aktiv&&W&&!document.hidden){const f=W.vorne();marken.forEa
 
 addEventListener('hashchange',zeigen);
 document.addEventListener('visibilitychange',()=>{if(!W||aktiv)return;document.hidden?W.aus():zurueck()});
-try{Daten=await import('./daten.js');bereit=(await Daten.stand()).verbunden}catch(_){}beschriften();begruessen();if(bereit)await Promise.race([einrichten(),new Promise(r=>setTimeout(r,4000))]);knopfText();if(!bereit&&location.hash)history.replaceState(null,'',location.pathname);zeigen();vorne(0);if(aktiv)document.documentElement.style.setProperty('--a',C[zuletzt].farbe);
+try{Daten=await import('./daten.js');const s=await Daten.stand();eingerichtet=s.eingerichtet}catch(_){}beschriften();begruessen();knopfText();if(!bereit&&location.hash)history.replaceState(null,'',location.pathname);zeigen();vorne(0);if(aktiv)document.documentElement.style.setProperty('--a',C[zuletzt].farbe);
 try{const {welt}=await import('./welt.js');W=welt($('bild'),C,{ruhig,neu:vorne});new ResizeObserver(()=>{if(!aktiv)W.groesse()}).observe($('start'));
   $('bild').addEventListener('webglcontextlost',()=>{W.aus();W=null;document.body.classList.add('flach');marken.forEach((m,i)=>m.style.cssText='--f:'+C[i].farbe)});
   if(!aktiv){W.strom(heuteAuf());W.an()}if(ich.zeichen)W.zeichen(ich.zeichen);folgen()}
@@ -174,18 +175,24 @@ catch(_){W=null;document.body.classList.add('flach')}
 
 // Daten verbinden
 function hinweis(t){$('hinweis').textContent=t;$('hinweis').hidden=!t}
-function knopfText(){$('verbinden').textContent=bereit?'Zugang verwalten':'Entsperren'}
-async function dialogZeigen(){const s=await Daten.stand();$('dform').hidden=s.verbunden;$('dcode').hidden=!s.verbunden;$('code').value=s.code;$('dstand').textContent='Dieses Gerät ist verbunden. Damit es die Daten entschlüsseln kann, muss es einmal freigegeben werden. Schick dafür den Gerätecode in deinen Chat.'}
+function knopfText(){$('verbinden').textContent=bereit?'Abmelden und Zugang':eingerichtet?'Anmelden':'Einrichten'}
+async function dialogZeigen(){const s=await Daten.stand();$('login').hidden=!s.eingerichtet||s.offen;$('dform').hidden=s.eingerichtet;$('dcode').hidden=!s.offen;$('trennen').hidden=!s.eingerichtet;$('dtitel').textContent=s.offen?'Dein Zugang':s.eingerichtet?'Anmelden':'Einrichten';$('code').value=s.offen?s.code:'';$('dstand').textContent='Du bist angemeldet. Ein neues Gerät muss einmal freigegeben werden. Schick dafür den Gerätecode in deinen Chat.'}
 const meld=t=>$('dmeld').textContent=t;
 $('verbinden').onclick=async()=>{if(!Daten)return;meld('');try{await dialogZeigen();$('dlg').showModal()}catch(_){hinweis('')}};
 $('zu').onclick=()=>$('dlg').close();
-$('dform').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;meld('Wird geprüft …');try{await Daten.verbinden($('token').value,$('repo').value);$('token').value='';bereit=true;knopfText();await dialogZeigen();meld('Verbunden. Jetzt noch den Gerätecode in deinen Chat schicken.')}catch(x){meld(x?.message||'Das hat nicht geklappt.')}if(b)b.disabled=false};
+async function absenden(e,tun,danach){e.preventDefault();const b=e.submitter;if(b)b.disabled=true;meld('Einen Moment …');try{await tun();bereit=eingerichtet=true;await danach()}catch(x){meld(x?.message||'Das hat nicht geklappt.')}knopfText();begruessen();if(b)b.disabled=false}
+$('login').onsubmit=e=>absenden(e,async()=>{await Daten.anmelden($('pw').value);$('pw').value=''},async()=>{const r=await einrichten();if(r===true){meld('');$('dlg').close();W?.supernova();W?.strom(heuteAuf())}else{await dialogZeigen();meld(r.message)}});
+$('dform').onsubmit=e=>absenden(e,async()=>{await Daten.verbinden($('token').value,$('repo').value,$('pwneu').value);$('token').value=$('pwneu').value=''},async()=>{await dialogZeigen();meld('Eingerichtet. Jetzt noch den Gerätecode in deinen Chat schicken.')});
+$('abmelden').onclick=()=>location.replace(location.pathname);
+// Nach 15 Minuten im Hintergrund wieder sperren
+let fort=0;document.addEventListener('visibilitychange',()=>{if(document.hidden)fort=Date.now();else if(bereit&&fort&&Date.now()-fort>9e5)location.replace(location.pathname)});
 $('kopieren').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);meld('Kopiert. Füg ihn in deinem Chat ein.')}catch(_){$('code').select();meld('Bitte den markierten Code von Hand kopieren.')}};
 $('testen').onclick=async()=>{meld('Wird geprüft …');try{const r=await einrichten();meld(r===true?'Alles in Ordnung, deine Planeten sind da.':r.message)}catch(x){meld(x.message)}};
-$('trennen').onclick=async()=>{await Daten.trennen();for(const id of [...offen.keys()])schliessen(id);setTimeout(()=>location.replace(location.pathname),1500);meld('Schlüssel und Daten sind von diesem Gerät gelöscht.')};
+let sicher=false;$('trennen').onclick=async()=>{if(!sicher){sicher=true;meld('Das löscht Schlüssel, Passwort und Daten auf diesem Gerät. Zum Bestätigen noch einmal tippen.');return}await Daten.trennen();for(const id of [...offen.keys()])schliessen(id);setTimeout(()=>location.replace(location.pathname),1500);meld('Schlüssel und Daten sind von diesem Gerät gelöscht.')};
 addEventListener('message',e=>{const o=offen.get(aktiv);if(!o?.fenster||e.source!==o.fenster.contentWindow)return;
   if(e.data?.app==='nurLesen')hinweis('Hier nur zum Lesen. Abhaken und eintragen geht oben rechts im Original.');
   if(e.data?.app==='link'){let u;try{u=new URL(String(e.data.url))}catch(_){return}const c=C.find(c=>c.url===u.href);if(c){location.hash=c.id;return}
     if(u.protocol==='tel:'||u.protocol==='mailto:')location.href=u.href;else if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.click()}}});
 
+if(eingerichtet)$('verbinden').click();
 </script></body></html>
