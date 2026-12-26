@@ -87,6 +87,7 @@ dialog button.los{background:var(--rot);color:#fff}
 <div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="abmelden" type="button">Abmelden</button></div></div>
 <p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button><button id="trennen" type="button">Gerät zurücksetzen</button></div></dialog>
 <script type="module">
+const V='a4482b382e7b'; // setzt bauen.py ein
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Neutrale Bereiche. Namen, Symbole, Adressen und Zahlen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
 const PUNKT='M13 5a8 8 0 100 16 8 8 0 000-16z';
@@ -159,8 +160,8 @@ for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!zug||e.po
 
 addEventListener('hashchange',zeigen);
 document.addEventListener('visibilitychange',()=>{if(aktiv)return;document.hidden?W?.aus():zurueck()});
-try{Daten=await import('./daten.js');const s=await Daten.stand();eingerichtet=s.eingerichtet;bereit=eingerichtet&&await Daten.erinnern()}catch(_){}beschriften();knopfText();if(location.hash)history.replaceState(null,'',location.pathname);zeigen();
-import('./haus.js').then(({haus})=>{W=haus($('bild'),{ruhig});new ResizeObserver(messen).observe($('start'));
+try{Daten=await import('./daten.js?v='+V);const s=await Daten.stand();eingerichtet=s.eingerichtet;bereit=eingerichtet&&await Daten.erinnern()}catch(_){}beschriften();knopfText();if(location.hash)history.replaceState(null,'',location.pathname);zeigen();
+import('./haus.js?v='+V).then(({haus})=>{W=haus($('bild'),{ruhig});new ResizeObserver(messen).observe($('start'));
   $('bild').addEventListener('webglcontextlost',()=>{W.aus();W=null;document.body.classList.add('flach')});
   messen();if(!aktiv)W.an();waehlen(zuletzt);begruessen()}).catch(()=>{W=null;document.body.classList.add('flach')});
 
@@ -188,6 +189,14 @@ addEventListener('message',e=>{const o=offen.get(aktiv);if(!o?.fenster||e.source
   if(e.data?.app==='nurLesen')hinweis('Hier nur zum Lesen. Abhaken und eintragen geht oben rechts im Original.');
   if(e.data?.app==='link'){let u;try{u=new URL(String(e.data.url))}catch(_){return}const c=C.find(c=>c.url===u.href);if(c){location.hash=c.id;return}
     if(u.protocol==='tel:'||u.protocol==='mailto:')location.href=u.href;else if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.click()}}});
+
+// Neue Fassung veröffentlicht? Dann alle Dateien am Zwischenspeicher vorbei holen und einmal neu laden. Eingaben und offene Bereiche bleiben ungestört.
+async function neuer(){try{if(document.hidden||aktiv||fliegt)return;
+  const s=await(await fetch('./fassung.json',{cache:'no-store'})).json();if(!s.v||s.v===V||sessionStorage.getItem('fassung')===s.v)return;
+  await Promise.all(s.dateien.map(f=>fetch(f,{cache:'reload'}).then(a=>{if(!a.ok)throw 0;return a.blob()})));
+  if(aktiv||fliegt||$('pw').value||$('token').value||$('pwneu').value||(bereit&&!await Daten.gemerktBis()))return;
+  sessionStorage.setItem('fassung',s.v);location.replace(location.pathname)}catch(_){}}
+document.addEventListener('visibilitychange',neuer);addEventListener('pageshow',e=>{if(e.persisted)neuer()});neuer();
 
 if(bereit){const r=await einrichten();if(r!==true){await $('verbinden').onclick();meld(r.message)}}else if(eingerichtet){await $('verbinden').onclick();try{if(sessionStorage.getItem('gesperrt')){sessionStorage.removeItem('gesperrt');meld('Gesperrt: Der GitHub-Schlüssel ist gelöscht oder abgelaufen.')}}catch(_){}}
 </script></body></html>
