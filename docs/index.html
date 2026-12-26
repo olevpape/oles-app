@@ -1,88 +1,85 @@
 <!DOCTYPE html>
 <html lang="de"><head><meta charset="utf-8">
 <title>Orbit</title>
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="robots" content="noindex,nofollow">
-<meta name="theme-color" content="#0b0a10">
+<meta name="theme-color" content="#07090d">
 <meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Orbit"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Orbit"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="apple-touch-icon" href="symbol-180.png"><link rel="icon" href="symbol-192.png"><link rel="manifest" href="manifest.webmanifest">
 <style>
-@font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(unbounded.woff2) format("woff2")}
-:root{color-scheme:dark;--a:#ff2a2a;--laut:Unbounded,"Arial Black",system-ui,sans-serif}
+:root{color-scheme:dark;--rot:#e30613;--glas:#141922c7;--dim:#c3c8d2;--o:env(safe-area-inset-top,0px);--u:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:#050509;color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh;overflow:hidden}
+body{margin:0;background:#07090d;color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI","Inter Display",Inter,Roboto,sans-serif;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
 [hidden]{display:none!important}
-svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+svg.i{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
 a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #fff;outline-offset:2px}
-/* Leiste: alle Center, seitlich wischbar */
-#leiste{grid-row:2;position:relative;z-index:3;background:#0b0a10;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 8px 7px}
-#leiste a{flex:none;min-width:74px;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:16px;font-size:13px;font-weight:600;color:#d9d6e0}
-#leiste a svg{color:var(--f)}
-#leiste a[aria-current]{background:var(--f);color:#0b0a10}#leiste a[aria-current] svg{color:#0b0a10}
 /* Start */
-#start,#center{grid-row:1}
-#start{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#start:active{cursor:grabbing}
-#bild{position:absolute;inset:0;width:100%;height:100%;display:block}
-#oben{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 18px;pointer-events:none}
-#logo svg{height:22px;fill:#fff;display:block;margin-top:3px}
-#oben>div:last-child{text-align:right}#gruss{margin:0;font:500 17px/1.25 var(--laut)}#stand{margin:3px 0 0;white-space:nowrap;font-size:14px}
-#planeten a{position:absolute;left:0;top:0;display:flex;align-items:flex-end;justify-content:center;border-radius:50%;will-change:transform}
-#planeten span{position:absolute;top:100%;font-size:13px;font-weight:700;line-height:1.1;padding:4px 8px;border-radius:99px;background:#050509b8;white-space:nowrap}
-#vorn{position:absolute;z-index:2;inset:auto 0 0;padding:70px 18px 18px;text-align:center;pointer-events:none;background:linear-gradient(#05050900,#050509d9 62%)}
-#name{margin:0;font:800 min(11vw,92px)/1 var(--laut);letter-spacing:-.035em;color:#fff}
-#info{margin:8px 0 14px;font-size:16px}
-#knopf{display:flex;justify-content:center;align-items:center;gap:10px}
-#knopf>*{pointer-events:auto;border:0;cursor:pointer;min-height:52px;border-radius:99px;font:500 16px/1 var(--laut)}
-#los{display:inline-flex;align-items:center;padding:0 30px;background:var(--a);color:#0b0a10;transition:background .4s,transform .15s}#los:active{transform:scale(.95)}
-#knopf button{width:52px;background:#ffffff26;color:#fff;display:grid;place-items:center}
-#verbinden{pointer-events:auto;margin-top:12px;min-height:44px;border:0;background:none;color:#fff;font:600 15px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
-/* Ohne 3D: Kugeln als Liste */
-.flach #start{overflow:auto;touch-action:auto;background:radial-gradient(circle at 50% 0,#ff7a1f,#8b0009 26%,#1a0710 60%,#050509)}.flach #bild,.flach #vorn{display:none}
-.flach #planeten{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:22px 12px;padding:110px 16px 30px}
-.flach #planeten a{position:static;flex-direction:column;align-items:center;gap:8px}.flach #planeten a::before{content:"";width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--f) 38%,#14060c 105%)}.flach #planeten span{position:static;font-size:15px}
-/* Offenes Center */
-#center{display:flex;flex-direction:column;overflow:hidden}
-#kopf{flex:none;display:flex;align-items:center;gap:6px;min-height:50px;padding:0 8px;background:var(--a);color:#0b0a10}
-#kopf a{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px;font-size:15px;font-weight:700;border-radius:10px;white-space:nowrap}
-#kopf h2{flex:1;margin:0;font:800 15px/1.2 var(--laut);letter-spacing:-.02em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-#buehne{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e1117}
+#bild{position:fixed;inset:0;width:100%;height:100%;display:block}
+#start{position:fixed;inset:0;overflow:hidden auto;scrollbar-width:none;display:flex;flex-direction:column;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+#oben{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding:calc(18px + var(--o)) 20px 0}
+#gruss{margin:0;font-size:min(26px,6.2vw);font-weight:600;letter-spacing:-.022em;line-height:1.12;white-space:nowrap}#stand{margin:5px 0 0;font-size:15px;color:#e3e5ea}
+#rechts{display:flex;flex-direction:column;align-items:flex-end;flex:none}
+#logo svg{height:17px;fill:#fff;display:block;margin-top:7px}
+#zugang{min-height:44px;margin:0 -10px 0 0;padding:0 10px;border:0;background:none;color:#e3e5ea;font-size:15px;font-weight:500;font-family:inherit;cursor:pointer}
+#frei{flex:1;min-height:210px;cursor:grab}#frei:active{cursor:grabbing}
+#kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px calc(14px + var(--u))}
+#kacheln a{display:grid;gap:1px;padding:9px 13px 10px;border-radius:16px;background:var(--glas);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px #ffffff21,inset 0 0 0 1px #ffffff14;transition:background .25s,transform .15s}
+#kacheln a:active{transform:scale(.975)}
+#kacheln .n{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;font-weight:500}#kacheln svg.i{width:19px;height:19px}
+#kacheln .z{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
+#kacheln b{flex:none;font-size:22px;font-weight:600;letter-spacing:-.02em;line-height:1.25}#kacheln small{font-size:14px;color:var(--dim);overflow:hidden;text-overflow:ellipsis}
+#kacheln .an{background:#d90512e8}#kacheln .an *{color:#fff}
+#vorn{padding:0 20px calc(46px + var(--u));text-align:center}#vorn p{margin:0 0 16px;color:#e3e5ea}
+#verbinden{min-height:56px;min-width:min(320px,80vw);padding:0 34px;border:0;border-radius:99px;background:var(--rot);color:#fff;font-size:18px;font-weight:600;font-family:inherit;cursor:pointer}
+#start.flug>*{opacity:0;transition:opacity .3s}
+.flach #bild{display:none}.flach body,body.flach{background:linear-gradient(#182540,#5d4358 34%,#c9744f 46%,#0b0d14 47%)}
+/* Leiste: im geöffneten Bereich zum Wechseln */
+#leiste{flex:none;background:#0d1016;box-shadow:inset 0 1px #ffffff1a;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 8px calc(6px + var(--u))}
+#leiste a{flex:none;min-width:76px;padding:0 9px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:52px;border-radius:14px;font-size:13px;font-weight:500;color:#c9cdd6}
+#leiste a[aria-current]{background:var(--rot);color:#fff}
+/* Offener Bereich */
+#center{position:fixed;inset:0;z-index:3;display:flex;flex-direction:column;background:#0e1117}
+#kopf{flex:none;display:flex;align-items:center;gap:6px;min-height:calc(52px + var(--o));padding:var(--o) 8px 0;background:#0d1016}
+#kopf a{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px;font-size:16px;font-weight:500;border-radius:10px;white-space:nowrap}
+#kopf h2{flex:1;margin:0;font-size:17px;font-weight:600;letter-spacing:-.01em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#buehne{flex:1;overflow:hidden;background:#0e1117}
 .rahmen{height:100%}.rahmen iframe{display:block;width:100%;height:100%;border:0;background:#0e1117}
-#buehne{overflow:hidden}
-#hinweis{flex:none;margin:0;padding:8px 14px;background:#2a2433;color:#fff;font-size:14px;text-align:center}
-dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:0;border-radius:24px;background:#17131f;color:#fff}
-dialog::backdrop{background:#050509cc}
-dialog h2{margin:0 0 8px;font:800 24px/1.15 var(--laut);letter-spacing:-.03em}dialog p{margin:0 0 14px}
+#hinweis{flex:none;margin:0;padding:7px 14px;background:#1a1f2a;color:#dfe2e8;font-size:14px;text-align:center}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:0;border-radius:24px;background:#151a23;color:#fff;box-shadow:inset 0 0 0 1px #ffffff1c}
+dialog::backdrop{background:#05070bb3;-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+dialog h2{margin:0 0 8px;font-size:26px;font-weight:600;line-height:1.15;letter-spacing:-.02em}dialog p{margin:0 0 14px}
 dialog label{display:block;font-weight:700;margin:14px 0 6px}
-dialog input,dialog textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid #6b6378;border-radius:14px;background:#0b0a10;color:#fff;font:16px/1.4 inherit;font-family:inherit}
+dialog input,dialog textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid #687182;border-radius:14px;background:#0a0d13;color:#fff;font-size:16px;line-height:1.4;font-family:inherit}
 dialog textarea{height:96px;font-size:13px;word-break:break-all;resize:none}
-dialog .haken{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px}dialog .haken input{width:24px;height:24px;margin:0;flex:none;accent-color:#ffd23f}
+dialog .haken{display:flex;align-items:center;gap:12px;min-height:48px;margin-top:10px}dialog .haken input{width:24px;height:24px;margin:0;flex:none;accent-color:var(--rot)}
 dialog .reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
-dialog button{min-height:48px;padding:0 20px;border:0;border-radius:99px;background:#ffffff26;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
-dialog button.los{background:#ffd23f;color:#0b0a10}
+dialog button{min-height:48px;padding:0 20px;border:0;border-radius:99px;background:#ffffff26;color:#fff;font-size:16px;font-weight:600;font-family:inherit;cursor:pointer}
+dialog button.los{background:var(--rot);color:#fff}
 #dmeld{margin:14px 0 0;font-weight:600}#dmeld:empty{display:none}
 .ersatz{padding:48px 24px;text-align:center;color:#d5d8de}
-.ersatz a{display:inline-flex;align-items:center;min-height:52px;margin-top:16px;padding:0 24px;border-radius:99px;background:var(--a);color:#0b0a10;font-weight:700}
-#blitz{position:fixed;inset:0;z-index:9;background:var(--a);opacity:0;pointer-events:none}
-#blitz.an{animation:blitz .55s ease-out}@keyframes blitz{0%{opacity:1}100%{opacity:0}}
-@media(min-width:900px){
- #leiste{justify-content:center;padding:10px}#leiste a{min-width:88px;min-height:56px}
- #oben{padding:26px 32px}#logo svg{height:30px}#gruss{font-size:24px}#stand{font-size:16px}#planeten span{font-size:15px}
- #vorn{padding-bottom:26px}#info{font-size:18px}#name{font-size:min(6vw,9vh,68px)}
+.ersatz a{display:inline-flex;align-items:center;min-height:52px;margin-top:16px;padding:0 24px;border-radius:99px;background:var(--rot);color:#fff;font-weight:600}
+#blitz{position:fixed;inset:0;z-index:9;background:#0e1117;opacity:0;pointer-events:none}
+#blitz.an{animation:blitz .4s ease-out}@keyframes blitz{0%{opacity:1}100%{opacity:0}}
+@media(min-width:700px){
+ #oben{padding:calc(30px + var(--o)) 40px 0}#gruss{font-size:44px}#stand{font-size:17px}#logo svg{height:28px;margin-top:10px}
+ #kacheln{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0 40px calc(36px + var(--u))}#kacheln a{padding:15px 18px 16px;border-radius:20px}#kacheln .n{font-size:16px}#kacheln svg.i{width:23px;height:23px}
+ #kacheln .z{display:block}#kacheln b{display:block;font-size:28px;overflow:hidden;text-overflow:ellipsis}#kacheln small{display:block;font-size:15px}
+ #leiste{justify-content:safe center}#kopf{padding-inline:20px}
 }
-@media(max-height:560px){#info{display:none}#vorn{padding-top:20px}#name{font-size:34px;margin-bottom:10px}}
+@media(min-width:700px) and (max-width:1000px){#kacheln{padding-inline:20px;gap:8px}#kacheln a{padding:12px 13px}#kacheln .n{font-size:14px}#kacheln b{font-size:22px}#kacheln small{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
-<nav id="leiste" aria-label="Planeten"></nav>
+<canvas id="bild" aria-hidden="true"></canvas>
 <main id="start">
- <canvas id="bild" aria-hidden="true"></canvas>
- <div id="oben"><div id="logo"></div><div><h1 id="gruss">Orbit</h1><p id="stand"></p></div></div>
- <div id="planeten"></div>
- <div id="vorn"><p id="name" aria-live="polite"></p><p id="info"></p><div id="knopf"><button id="links" type="button" aria-label="Voriger Planet"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg></button><a id="los" href="#p1">Landen</a><button id="rechts" type="button" aria-label="Nächster Planet"><svg class="i" viewBox="0 0 26 26"><path d="M10 5l8 8-8 8"/></svg></button></div><button id="verbinden" type="button"></button></div>
+ <div id="oben"><div><h1 id="gruss">Orbit</h1><p id="stand"></p></div><div id="rechts"><div id="logo"></div><button id="zugang" type="button" hidden>Zugang</button></div></div>
+ <div id="frei"></div>
+ <nav id="kacheln" aria-label="Bereiche" hidden></nav>
+ <div id="vorn"><button id="verbinden" type="button"></button></div>
 </main>
-<section id="center" hidden><div id="kopf"><a href="#start"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg>Start</a><h2 id="titel"></h2><a id="einzeln" target="_blank" rel="noopener">Original</a></div><p id="hinweis" role="status" hidden></p><div id="buehne"></div></section>
+<section id="center" hidden><div id="kopf"><a href="#start"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg>Start</a><h2 id="titel"></h2><a id="einzeln" target="_blank" rel="noopener">Original</a></div><p id="hinweis" role="status" hidden></p><div id="buehne"></div><nav id="leiste" aria-label="Bereiche wechseln"></nav></section>
 <div id="blitz"></div>
 <dialog id="dlg" aria-labelledby="dtitel"><h2 id="dtitel">Anmelden</h2>
 <form id="login" hidden><input type="text" name="username" autocomplete="username" value="Orbit" hidden><label for="pw">Passwort</label><input id="pw" name="password" type="password" autocomplete="current-password" required><label class="haken"><input id="merken" type="checkbox" checked>Dieses Gerät 15 Tage merken</label><div class="reihe"><button class="los">Anmelden</button></div></form>
@@ -91,28 +88,31 @@ dialog button.los{background:#ffd23f;color:#0b0a10}
 <p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button><button id="trennen" type="button">Gerät zurücksetzen</button></div></dialog>
 <script type="module">
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
-// Neutrale Planeten. Namen, Symbole und Adressen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
+// Neutrale Bereiche. Namen, Symbole, Adressen und Zahlen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
 const PUNKT='M13 5a8 8 0 100 16 8 8 0 000-16z';
-const C=['#ff2a2a', '#ff9d1e', '#1fb6ff', '#3fd25a', '#00d9ba', '#ff5470', '#ffe9c4', '#ff2fa0', '#ffc400', '#ff6a2b'].map((farbe,i)=>({id:'p'+(i+1),kurz:'Planet '+(i+1),name:'Planet '+(i+1),info:'Gesperrt',url:'',pfad:PUNKT,farbe}));
-let ich={};
+const C=Array.from({length:10},(_,i)=>({id:'p'+(i+1),kurz:'Modul '+(i+1),name:'Modul '+(i+1),url:'',pfad:PUNKT}));
+let ich={},stand=null;
 const sym=p=>`<svg class="i" viewBox="0 0 26 26" aria-hidden="true"><path d="${p}"/></svg>`;
-const tag=()=>new Date().toLocaleDateString('sv-SE');
-function heuteAuf(){try{const s=JSON.parse(localStorage.getItem('module'));if(s?.tag===tag()&&Array.isArray(s.auf))return s.auf.filter(i=>C.some(c=>c.id===i))}catch(_){}return[]}
-let Daten=null,bereit=false,eingerichtet=false,aktiv=null,feiern=false,W=null,zuletzt=0;
+let Daten=null,bereit=false,eingerichtet=false,aktiv=null,W=null,zuletzt=1;
 const esc=x=>String(x??'').replace(/[&<>"']/g,z=>'&#'+z.charCodeAt(0)+';');
-let marken=[];
+// Zahl einer Kachel: fest oder aus einer Liste mit Zeiten das Nächste, das noch nicht vorbei ist
+function zahl(c){const z=c.zahl;if(!z)return{w:'',t:c.info||''};if(!z.liste)return z;
+  const n=z.liste.find(e=>new Date(e.bis)>new Date());if(!n)return{w:'0',t:z.leer};const d=new Date(n.ab),h=new Date(),m=new Date();m.setDate(h.getDate()+1);
+  const tag=d.toDateString()===h.toDateString()?'heute':d.toDateString()===m.toDateString()?'morgen':d-h<6*864e5?d.toLocaleDateString('de-DE',{weekday:innerWidth<700?'short':'long'}):d.toLocaleDateString('de-DE',{day:'numeric',month:'long'});
+  return{w:d.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),t:tag+(n.t?', '+(n.t==='Telefon'?n.t:n.t.toLowerCase()):'')}}
 function beschriften(){
-  $('leiste').innerHTML=`<a href="#start" data-id="start" style="--f:#fff">${sym('M13 8a5 5 0 100 10 5 5 0 000-10zM13 1v3M13 22v3M1 13h3M22 13h3M4.500 4.500l2 2M19.500 19.500l2 2M4.500 21.500l2-2M19.500 6.500l2-2')}Start</a>`+C.map(c=>`<a href="#${c.id}" data-id="${c.id}" style="--f:${c.farbe}">${sym(esc(c.pfad))}${esc(c.kurz)}</a>`).join('');
-  $('planeten').innerHTML=C.map((c,i)=>`<a href="#${c.id}" data-i="${i}" draggable="false" style="--f:${c.farbe}" aria-label="${esc(c.name)}: ${esc(c.info)}"><span>${esc(c.kurz)}</span></a>`).join('');
-  marken=[...$('planeten').children];
+  $('leiste').innerHTML=C.map(c=>`<a href="#${c.id}" data-id="${c.id}">${sym(esc(c.pfad))}${esc(c.kurz)}</a>`).join('');
+  $('kacheln').innerHTML=C.map((c,i)=>{const z=zahl(c);return `<a href="#${c.id}" data-i="${i}" draggable="false"><span class="n">${esc(c.kurz)}${sym(esc(c.pfad))}</span><span class="z"><b>${esc(z.w)}</b><small>${esc(z.t)}</small></span></a>`}).join('');
   $('logo').innerHTML=ich.logo?`<svg viewBox="${esc(ich.logo.box)}" fill-rule="evenodd" aria-hidden="true"><path d="${esc(ich.logo.d)}"/></svg>`:'';
-  if(ich.titel)document.title=ich.titel}
-// Namen und Adressen aus den eigenen Daten übernehmen
-async function einrichten(){try{const p=await Daten.holen('start');ich=p.docs.ich;p.docs.planeten.forEach((n,i)=>{if(C[i])Object.assign(C[i],n,{id:C[i].id,farbe:C[i].farbe})});beschriften();W?.zeichen(ich.zeichen);begruessen();if(!aktiv)vorne(Math.max(0,W?W.vorne():0));return true}catch(e){return e}}
-function vorne(i){const c=C[i];$('name').textContent=c.kurz;$('info').textContent=c.info;$('los').href='#'+c.id;$('los').setAttribute('aria-label',c.name+' öffnen');if(!aktiv)document.documentElement.style.setProperty('--a',c.farbe)}
-function begruessen(){const h=new Date().getHours(),n=heuteAuf().length;
-  const N=ich.name?', '+ich.name:'';$('gruss').textContent=h<5?'Noch wach'+N+'?':h<11?'Guten Morgen'+N:h<18?(ich.name?'Moin '+ich.name:'Moin'):'Guten Abend'+N;
-  if(!bereit)$('stand').textContent='Gesperrt';else $('stand').textContent=n===C.length?'Alle zehn unter Strom!':n+' von '+C.length+' unter Strom'}
+  if(ich.titel)document.title=ich.titel;waehlen(zuletzt)}
+function waehlen(i){[...$('kacheln').children].forEach((a,j)=>a.classList.toggle('an',i===j));W?.wahl(bereit?i:-1)}
+// Namen, Adressen und Zahlen aus den eigenen Daten übernehmen
+async function einrichten(){try{const p=await Daten.holen('start');ich=p.docs.ich;stand=p.stand;p.docs.planeten.forEach((n,i)=>{if(C[i])Object.assign(C[i],n,{id:C[i].id})});beschriften();begruessen();return true}catch(e){return e}}
+function begruessen(){const h=new Date().getHours(),N=ich.name?', '+ich.name:'';
+  $('gruss').textContent=h<5?'Noch wach'+N+'?':h<11?'Guten Morgen'+N:h<18?(ich.name?'Moin '+ich.name:'Moin'):'Guten Abend'+N;
+  $('stand').textContent=new Date().toLocaleDateString('de-DE',{weekday:innerWidth<700?'short':'long',day:'numeric',month:innerWidth<700?'short':'long'})+(stand?', Stand '+new Date(stand).toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}):'');
+  const zu=!ich.name;$('kacheln').hidden=zu;$('vorn').hidden=!zu;$('zugang').hidden=zu;W?.licht(!zu);messen()}
+function messen(){if(W&&!aktiv)W.groesse($('kacheln').hidden?130:$('kacheln').offsetHeight,$('oben').offsetHeight*.8)}
 
 // Höchstens drei bleiben gleichzeitig geladen.
 const offen=new Map();
@@ -130,68 +130,59 @@ function schliessen(id){const o=offen.get(id);o.weg=true;try{o.griff?.remove?.()
 
 function zeigen(){
   const c=C.find(x=>x.id===location.hash.slice(1));
-  if(aktiv&&offen.has(aktiv))offen.get(aktiv).scroll=$('buehne').scrollTop;
   $('start').hidden=!!c;$('center').hidden=!c;aktiv=c?.id||null;
-  for(const a of $('leiste').children){if(a.dataset.id===(c?.id||'start')){a.setAttribute('aria-current','page');a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2,behavior:ruhig?'auto':'smooth'})}else a.removeAttribute('aria-current')}
-  if(!c){begruessen();if(W){W.groesse();W.strom(heuteAuf());W.zu(zuletzt);W.an();vorne(W.vorne()<0?0:W.vorne());if(feiern){feiern=false;W.supernova()}}return}
-  W?.aus();zuletzt=C.indexOf(c);document.documentElement.style.setProperty('--a',c.farbe);
+  if(!c){zurueck();return}
+  W?.aus();zuletzt=C.indexOf(c);waehlen(zuletzt);
+  for(const a of $('leiste').children){if(a.dataset.id===c.id){a.setAttribute('aria-current','page');a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2,behavior:ruhig?'auto':'smooth'})}else a.removeAttribute('aria-current')}
   $('titel').textContent=c.name;hinweis('');$('einzeln').href=c.url;$('einzeln').setAttribute('aria-label',c.name+' einzeln öffnen');
-  const auf=heuteAuf();if(!auf.includes(c.id)){auf.push(c.id);feiern=auf.length===C.length;try{localStorage.setItem('module',JSON.stringify({tag:tag(),auf}))}catch(_){}}
   if(offen.get(c.id)?.tot||offen.get(c.id)?.am<Date.now()-6e5)schliessen(c.id);
   if(offen.has(c.id)){const o=offen.get(c.id);offen.delete(c.id);offen.set(c.id,o)}
   else{laden(c);if(offen.size>3)schliessen(offen.keys().next().value)}
   for(const [id,o] of offen)o.huelle.hidden=id!==c.id;
   hinweis(offen.get(c.id).text)}
 
-// Vom Start aus fliegt die Kamera erst in den Planeten, dann geht das Center auf
+// Vom Start aus fliegt die Kamera erst auf das Modul zu, dann geht der Bereich auf
 let fliegt=false;
-function zurueck(){fliegt=false;$('start').classList.remove('flug');begruessen();if(!W)return;W.strom(heuteAuf());W.zu(zuletzt);W.an();vorne(W.vorne()<0?0:W.vorne());if(feiern){feiern=false;W.supernova()}}
+function zurueck(){fliegt=false;$('start').classList.remove('flug');if(bereit&&ich.name)beschriften();W?.an();begruessen()}
 addEventListener('pageshow',e=>{if(e.persisted)zurueck()});addEventListener('focus',()=>{if(fliegt)zurueck()});
-function landen(id){
-  if(!bereit){$('verbinden').click();return}
-  if(fliegt)return;const i=C.findIndex(c=>c.id===id),hin=()=>{fliegt=false;$('blitz').className='';void $('blitz').offsetWidth;$('blitz').className='an';location.hash=id};
-  if(!W||ruhig||aktiv||document.hidden){location.hash=id;return}
-  fliegt=true;document.documentElement.style.setProperty('--a',C[i].farbe);$('start').classList.add('flug');W.fliege(i,hin)}
-$('leiste').addEventListener('click',e=>{const id=e.target.closest('a')?.dataset.id;if(id&&!aktiv){e.preventDefault();if(id!=='start')landen(id)}});
-$('los').addEventListener('click',e=>{e.preventDefault();landen(C[W?W.vorne():0].id)});
-$('links').onclick=()=>W?.drehe(-1);$('rechts').onclick=()=>W?.drehe(1);
+function landen(i){
+  if(!bereit||!ich.name){$('verbinden').click();return}
+  if(fliegt)return;const id=C[i].id,hin=()=>{fliegt=false;$('blitz').className='';void $('blitz').offsetWidth;$('blitz').className='an';location.hash=id};
+  waehlen(i);if(!W||ruhig||document.hidden){location.hash=id;return}
+  fliegt=true;$('start').classList.add('flug');W.fliege(i,hin)}
+$('kacheln').addEventListener('click',e=>{const a=e.target.closest('a');if(a&&!e.metaKey&&!e.ctrlKey){e.preventDefault();landen(+a.dataset.i)}});
+$('kacheln').addEventListener('pointerover',e=>{const a=e.target.closest('a');if(a&&e.pointerType==='mouse'&&!fliegt)waehlen(+a.dataset.i)});
 let zug=null,gezogen=false;
-$('start').addEventListener('pointerdown',e=>{gezogen=false;if(!W||fliegt||zug||e.target.closest('#knopf,#verbinden'))return;zug={id:e.pointerId,x:e.clientX,x0:e.clientX,t:e.timeStamp,v:0}});
-addEventListener('pointermove',e=>{if(!zug||e.pointerId!==zug.id)return;const dx=e.clientX-zug.x;if(!gezogen&&Math.abs(e.clientX-zug.x0)<8)return;if(!gezogen){gezogen=true;W.greifen()}const dt=Math.max(1,e.timeStamp-zug.t);zug.v=zug.v*.6+dx/dt*400;zug.x=e.clientX;zug.t=e.timeStamp;W.ziehen(dx)});
-for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!zug||e.pointerId!==zug.id)return;if(gezogen)W.loslassen(e.timeStamp-zug.t>90?0:zug.v);zug=null});
-$('planeten').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(gezogen)return;const i=+a.dataset.i;if(!W)return landen(C[i].id);i===W.vorne()?landen(C[i].id):W.zu(i)});
-addEventListener('keydown',e=>{if(!W||aktiv||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')W.drehe(-1);if(e.key==='ArrowRight')W.drehe(1)});
-let rad=0;$('start').addEventListener('wheel',e=>{if(!W)return;e.preventDefault();rad+=e.deltaX+e.deltaY;if(Math.abs(rad)>60){W.drehe(Math.sign(rad));rad=0}},{passive:false});
-
-// Beschriftung folgt den Planeten, hinten blendet sie aus
-function folgen(){if(!aktiv&&W&&!document.hidden){const f=W.vorne();marken.forEach((m,i)=>{const o=W.ort(i),d=Math.max(44,o.r*2);m.style.cssText=`--f:${C[i].farbe};width:${d}px;height:${d}px;transform:translate(${o.x-d/2}px,${o.y-d/2}px);z-index:${o.t<.5?1:0}`;const l=m.firstChild,b=(l.b||=l.offsetWidth)/2+6;l.style.transform=`translateX(${Math.max(b,Math.min(innerWidth-b,o.x))-o.x}px)`;l.style.opacity=i===f||fliegt?0:Math.max(0,Math.min(1,(.5-o.t)*6))})}requestAnimationFrame(folgen)}
+$('frei').addEventListener('pointerdown',e=>{gezogen=false;if(!W||fliegt||zug)return;zug={id:e.pointerId,x:e.clientX,x0:e.clientX,t:e.timeStamp,v:0}});
+addEventListener('pointermove',e=>{if(!zug||e.pointerId!==zug.id)return;const dx=e.clientX-zug.x;if(!gezogen&&Math.abs(e.clientX-zug.x0)<8)return;if(!gezogen){gezogen=true;W?.greifen()}const dt=Math.max(1,e.timeStamp-zug.t);zug.v=zug.v*.6+dx/dt*400;zug.x=e.clientX;zug.t=e.timeStamp;W?.ziehen(dx)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!zug||e.pointerId!==zug.id)return;if(gezogen)W?.loslassen(e.timeStamp-zug.t>90?0:zug.v);else if(n==='pointerup'){const i=W?.treffer(e.clientX,e.clientY)??-1;if(i>=0)landen(i)}zug=null});
 
 addEventListener('hashchange',zeigen);
-document.addEventListener('visibilitychange',()=>{if(!W||aktiv)return;document.hidden?W.aus():zurueck()});
-try{Daten=await import('./daten.js');const s=await Daten.stand();eingerichtet=s.eingerichtet;bereit=eingerichtet&&await Daten.erinnern()}catch(_){}beschriften();begruessen();knopfText();if(location.hash)history.replaceState(null,'',location.pathname);zeigen();vorne(0);if(aktiv)document.documentElement.style.setProperty('--a',C[zuletzt].farbe);
-try{const {welt}=await import('./welt.js');W=welt($('bild'),C,{ruhig,neu:vorne});new ResizeObserver(()=>{if(!aktiv)W.groesse()}).observe($('start'));
-  $('bild').addEventListener('webglcontextlost',()=>{W.aus();W=null;document.body.classList.add('flach');marken.forEach((m,i)=>m.style.cssText='--f:'+C[i].farbe)});
-  if(!aktiv){W.strom(heuteAuf());W.an()}if(ich.zeichen)W.zeichen(ich.zeichen);folgen()}
-catch(_){W=null;document.body.classList.add('flach')}
+document.addEventListener('visibilitychange',()=>{if(aktiv)return;document.hidden?W?.aus():zurueck()});
+try{Daten=await import('./daten.js');const s=await Daten.stand();eingerichtet=s.eingerichtet;bereit=eingerichtet&&await Daten.erinnern()}catch(_){}beschriften();knopfText();if(location.hash)history.replaceState(null,'',location.pathname);zeigen();
+import('./haus.js').then(({haus})=>{W=haus($('bild'),{ruhig});new ResizeObserver(messen).observe($('start'));
+  $('bild').addEventListener('webglcontextlost',()=>{W.aus();W=null;document.body.classList.add('flach')});
+  messen();if(!aktiv)W.an();waehlen(zuletzt);begruessen()}).catch(()=>{W=null;document.body.classList.add('flach')});
 
 // Daten verbinden
 function hinweis(t){$('hinweis').textContent=t;$('hinweis').hidden=!t}
-function knopfText(){$('verbinden').textContent=bereit?'Abmelden und Zugang':eingerichtet?'Anmelden':'Einrichten'}
+function knopfText(){$('verbinden').textContent=eingerichtet?'Anmelden':'Einrichten'}
 async function dialogZeigen(){const s=await Daten.stand();$('login').hidden=!s.eingerichtet||s.offen;$('dform').hidden=s.eingerichtet;$('dcode').hidden=!s.offen;$('trennen').hidden=!s.eingerichtet;$('dtitel').textContent=s.offen?'Dein Zugang':s.eingerichtet?'Anmelden':'Einrichten';$('code').value=s.offen?s.code:'';const bis=s.offen?await Daten.gemerktBis():0;$('dstand').textContent='Du bist angemeldet'+(bis?', dieses Gerät ist bis '+new Date(bis).toLocaleDateString('de-DE',{day:'numeric',month:'long'})+' gemerkt':'')+'. Ein neues Gerät muss einmal freigegeben werden. Schick dafür den Gerätecode in deinen Chat.'}
 const meld=t=>$('dmeld').textContent=t;
 $('verbinden').onclick=async()=>{if(!Daten)return;meld('');try{await dialogZeigen();$('dlg').showModal()}catch(_){hinweis('')}};
+$('zugang').onclick=()=>$('verbinden').onclick();
 $('zu').onclick=()=>$('dlg').close();
 async function absenden(e,tun,danach){e.preventDefault();const b=e.submitter;if(b)b.disabled=true;meld('Einen Moment …');try{await tun();bereit=eingerichtet=true;await danach()}catch(x){meld(x?.message||'Das hat nicht geklappt.')}knopfText();begruessen();if(b)b.disabled=false}
-$('login').onsubmit=e=>absenden(e,async()=>{await Daten.anmelden($('pw').value,$('merken').checked);$('pw').value=''},async()=>{const r=await einrichten();if(r===true){meld('');$('dlg').close();W?.supernova();W?.strom(heuteAuf())}else{await dialogZeigen();meld(r.message)}});
+$('login').onsubmit=e=>absenden(e,async()=>{await Daten.anmelden($('pw').value,$('merken').checked);$('pw').value=''},async()=>{const r=await einrichten();if(r===true){meld('');$('dlg').close()}else{await dialogZeigen();meld(r.message)}});
 $('dform').onsubmit=e=>absenden(e,async()=>{await Daten.verbinden($('token').value,$('repo').value,$('pwneu').value);$('token').value=$('pwneu').value=''},async()=>{await dialogZeigen();meld('Eingerichtet. Jetzt noch den Gerätecode in deinen Chat schicken.')});
 $('abmelden').onclick=async()=>{try{await Daten.vergessen()}catch(_){}location.replace(location.pathname)};
 // GitHub-Schlüssel gelöscht oder abgelaufen: sofort sperren, auch wenn das Gerät gemerkt war
 addEventListener('ausgesperrt',()=>{try{sessionStorage.setItem('gesperrt','1')}catch(_){}location.replace(location.pathname)});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bereit)Daten.holen('start').catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&bereit&&!fliegt&&!aktiv)einrichten();else if(!document.hidden&&bereit)Daten.holen('start').catch(()=>{})});
 // Nach 15 Minuten im Hintergrund wieder sperren, außer das Gerät ist gemerkt
 let fort=0;document.addEventListener('visibilitychange',async()=>{if(document.hidden)fort=Date.now();else if(bereit&&fort&&Date.now()-fort>9e5&&!await Daten.gemerktBis())location.replace(location.pathname)});
 $('kopieren').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);meld('Kopiert. Füg ihn in deinem Chat ein.')}catch(_){$('code').select();meld('Bitte den markierten Code von Hand kopieren.')}};
-$('testen').onclick=async()=>{meld('Wird geprüft …');try{const r=await einrichten();meld(r===true?'Alles in Ordnung, deine Planeten sind da.':r.message)}catch(x){meld(x.message)}};
+$('testen').onclick=async()=>{meld('Wird geprüft …');try{const r=await einrichten();meld(r===true?'Alles in Ordnung, alles ist da.':r.message)}catch(x){meld(x.message)}};
 let sicher=false;$('trennen').onclick=async()=>{if(!sicher){sicher=true;meld('Das löscht Schlüssel, Passwort und Daten auf diesem Gerät. Zum Bestätigen noch einmal tippen.');return}await Daten.trennen();for(const id of [...offen.keys()])schliessen(id);setTimeout(()=>location.replace(location.pathname),1500);meld('Schlüssel und Daten sind von diesem Gerät gelöscht.')};
 addEventListener('message',e=>{const o=offen.get(aktiv);if(!o?.fenster||e.source!==o.fenster.contentWindow)return;
   if(e.data?.app==='nurLesen')hinweis('Hier nur zum Lesen. Abhaken und eintragen geht oben rechts im Original.');

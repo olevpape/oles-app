@@ -1,4 +1,4 @@
 # Orbit
-Ein Sonnensystem als Startbildschirm. Ohne Zugang sind alle Planeten gesperrt. Die Inhalte liegen verschlüsselt in einem getrennten, privaten Repository und werden erst auf dem Gerät entschlüsselt.
+Ein Haus in der Dämmerung als Startbildschirm. Ohne Zugang bleibt es dunkel und zeigt nichts an. Die Inhalte liegen verschlüsselt in einem getrennten, privaten Repository und werden erst auf dem Gerät entschlüsselt.
 
-Verwendet three.js (MIT) und die Schrift Unbounded (OFL).
+Verwendet three.js (MIT).
