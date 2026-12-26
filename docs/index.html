@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="de"><head><meta charset="utf-8">
+<title>Orbit</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; connect-src 'self' https://api.github.com; manifest-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#0b0a10">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orbit"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="apple-touch-icon" href="symbol-180.png"><link rel="icon" href="symbol-192.png"><link rel="manifest" href="manifest.webmanifest">
+<style>
+@font-face{font-family:Unbounded;font-weight:200 900;font-display:swap;src:url(unbounded.woff2) format("woff2")}
+:root{color-scheme:dark;--a:#ff2a2a;--laut:Unbounded,"Arial Black",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:#050509;color:#fff;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;display:grid;grid-template:minmax(0,1fr) auto/minmax(0,1fr);height:100dvh;overflow:hidden}
+[hidden]{display:none!important}
+svg.i{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* Leiste: alle Center, seitlich wischbar */
+#leiste{grid-row:2;position:relative;z-index:3;background:#0b0a10;display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;padding:6px 8px 7px}
+#leiste a{flex:none;min-width:74px;padding:0 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;min-height:52px;border-radius:16px;font-size:13px;font-weight:600;color:#d9d6e0}
+#leiste a svg{color:var(--f)}
+#leiste a[aria-current]{background:var(--f);color:#0b0a10}#leiste a[aria-current] svg{color:#0b0a10}
+/* Start */
+#start,#center{grid-row:1}
+#start{position:relative;overflow:hidden;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none}#start:active{cursor:grabbing}
+#bild{position:absolute;inset:0;width:100%;height:100%;display:block}
+#oben{position:absolute;z-index:2;inset:0 0 auto;display:flex;justify-content:space-between;align-items:flex-start;gap:16px;padding:16px 18px;pointer-events:none}
+#logo svg{height:22px;fill:#fff;display:block;margin-top:3px}
+#oben>div:last-child{text-align:right}#gruss{margin:0;font:500 17px/1.25 var(--laut)}#stand{margin:3px 0 0;white-space:nowrap;font-size:14px}
+#planeten a{position:absolute;left:0;top:0;display:flex;align-items:flex-end;justify-content:center;border-radius:50%;will-change:transform}
+#planeten span{position:absolute;top:100%;font-size:13px;font-weight:700;line-height:1.1;padding:4px 8px;border-radius:99px;background:#050509b8;white-space:nowrap}
+#vorn{position:absolute;z-index:2;inset:auto 0 0;padding:70px 18px 18px;text-align:center;pointer-events:none;background:linear-gradient(#05050900,#050509d9 62%)}
+#name{margin:0;font:800 min(11vw,92px)/1 var(--laut);letter-spacing:-.035em;color:#fff}
+#info{margin:8px 0 14px;font-size:16px}
+#knopf{display:flex;justify-content:center;align-items:center;gap:10px}
+#knopf>*{pointer-events:auto;border:0;cursor:pointer;min-height:52px;border-radius:99px;font:500 16px/1 var(--laut)}
+#los{display:inline-flex;align-items:center;padding:0 30px;background:var(--a);color:#0b0a10;transition:background .4s,transform .15s}#los:active{transform:scale(.95)}
+#knopf button{width:52px;background:#ffffff26;color:#fff;display:grid;place-items:center}
+#verbinden{pointer-events:auto;margin-top:12px;min-height:44px;border:0;background:none;color:#fff;font:600 15px/1 inherit;font-family:inherit;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+/* Ohne 3D: Kugeln als Liste */
+.flach #start{overflow:auto;touch-action:auto;background:radial-gradient(circle at 50% 0,#ff7a1f,#8b0009 26%,#1a0710 60%,#050509)}.flach #bild,.flach #vorn{display:none}
+.flach #planeten{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:22px 12px;padding:110px 16px 30px}
+.flach #planeten a{position:static;flex-direction:column;align-items:center;gap:8px}.flach #planeten a::before{content:"";width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff,var(--f) 38%,#14060c 105%)}.flach #planeten span{position:static;font-size:15px}
+/* Offenes Center */
+#center{display:flex;flex-direction:column;overflow:hidden}
+#kopf{flex:none;display:flex;align-items:center;gap:6px;min-height:50px;padding:0 8px;background:var(--a);color:#0b0a10}
+#kopf a{display:flex;align-items:center;gap:2px;min-height:44px;padding:0 10px;font-size:15px;font-weight:700;border-radius:10px;white-space:nowrap}
+#kopf h2{flex:1;margin:0;font:800 15px/1.2 var(--laut);letter-spacing:-.02em;text-align:center;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#buehne{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#0e1117}
+.rahmen{height:100%}.rahmen iframe{display:block;width:100%;height:100%;border:0;background:#0e1117}
+#buehne{overflow:hidden}
+#hinweis{flex:none;margin:0;padding:8px 14px;background:#2a2433;color:#fff;font-size:14px;text-align:center}
+dialog{width:min(560px,calc(100vw - 24px));max-height:calc(100dvh - 32px);overflow:auto;padding:22px 20px;border:0;border-radius:24px;background:#17131f;color:#fff}
+dialog::backdrop{background:#050509cc}
+dialog h2{margin:0 0 8px;font:800 24px/1.15 var(--laut);letter-spacing:-.03em}dialog p{margin:0 0 14px}
+dialog label{display:block;font-weight:700;margin-bottom:6px}
+dialog input,dialog textarea{width:100%;min-height:50px;padding:12px 14px;border:1px solid #6b6378;border-radius:14px;background:#0b0a10;color:#fff;font:16px/1.4 inherit;font-family:inherit}
+dialog textarea{height:96px;font-size:13px;word-break:break-all;resize:none}
+dialog .reihe{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}
+dialog button{min-height:48px;padding:0 20px;border:0;border-radius:99px;background:#ffffff26;color:#fff;font:600 16px/1 inherit;font-family:inherit;cursor:pointer}
+dialog button.los{background:#ffd23f;color:#0b0a10}
+#dmeld{margin:14px 0 0;font-weight:600}#dmeld:empty{display:none}
+.ersatz{padding:48px 24px;text-align:center;color:#d5d8de}
+.ersatz a{display:inline-flex;align-items:center;min-height:52px;margin-top:16px;padding:0 24px;border-radius:99px;background:var(--a);color:#0b0a10;font-weight:700}
+#blitz{position:fixed;inset:0;z-index:9;background:var(--a);opacity:0;pointer-events:none}
+#blitz.an{animation:blitz .55s ease-out}@keyframes blitz{0%{opacity:1}100%{opacity:0}}
+@media(min-width:900px){
+ #leiste{justify-content:center;padding:10px}#leiste a{min-width:88px;min-height:56px}
+ #oben{padding:26px 32px}#logo svg{height:30px}#gruss{font-size:24px}#stand{font-size:16px}#planeten span{font-size:15px}
+ #vorn{padding-bottom:26px}#info{font-size:18px}#name{font-size:min(6vw,9vh,68px)}
+}
+@media(max-height:560px){#info{display:none}#vorn{padding-top:20px}#name{font-size:34px;margin-bottom:10px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style></head><body>
+<nav id="leiste" aria-label="Planeten"></nav>
+<main id="start">
+ <canvas id="bild" aria-hidden="true"></canvas>
+ <div id="oben"><div id="logo"></div><div><h1 id="gruss">Orbit</h1><p id="stand"></p></div></div>
+ <div id="planeten"></div>
+ <div id="vorn"><p id="name" aria-live="polite"></p><p id="info"></p><div id="knopf"><button id="links" type="button" aria-label="Voriger Planet"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg></button><a id="los" href="#p1">Landen</a><button id="rechts" type="button" aria-label="Nächster Planet"><svg class="i" viewBox="0 0 26 26"><path d="M10 5l8 8-8 8"/></svg></button></div><button id="verbinden" type="button"></button></div>
+</main>
+<section id="center" hidden><div id="kopf"><a href="#start"><svg class="i" viewBox="0 0 26 26"><path d="M16 5l-8 8 8 8"/></svg>Start</a><h2 id="titel"></h2><a id="einzeln" target="_blank" rel="noopener">Original</a></div><p id="hinweis" role="status" hidden></p><div id="buehne"></div></section>
+<div id="blitz"></div>
+<dialog id="dlg" aria-labelledby="dtitel"><h2 id="dtitel">Entsperren</h2>
+<form id="dform"><p>Beides bleibt auf diesem Gerät. Schick den Schlüssel nie in einen Chat.</p><label for="repo">Daten-Repository</label><input id="repo" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="konto/repository" style="margin-bottom:14px"><label for="token">GitHub-Schlüssel</label><input id="token" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_…"><div class="reihe"><button class="los">Verbinden</button></div></form>
+<div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="trennen" type="button">Gerät trennen</button></div></div>
+<p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button></div></dialog>
+<script type="module">
+const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
+// Neutrale Planeten. Namen, Symbole und Adressen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
+const PUNKT='M13 5a8 8 0 100 16 8 8 0 000-16z';
+const C=['#ff2a2a', '#ff9d1e', '#1fb6ff', '#3fd25a', '#00d9ba', '#ff5470', '#ffe9c4', '#ff2fa0', '#ffc400', '#ff6a2b'].map((farbe,i)=>({id:'p'+(i+1),kurz:'Planet '+(i+1),name:'Planet '+(i+1),info:'Gesperrt',url:'',pfad:PUNKT,farbe}));
+let ich={};
+const sym=p=>`<svg class="i" viewBox="0 0 26 26" aria-hidden="true"><path d="${p}"/></svg>`;
+const tag=()=>new Date().toLocaleDateString('sv-SE');
+function heuteAuf(){try{const s=JSON.parse(localStorage.getItem('module'));if(s?.tag===tag()&&Array.isArray(s.auf))return s.auf.filter(i=>C.some(c=>c.id===i))}catch(_){}return[]}
+let Daten=null,bereit=false,aktiv=null,feiern=false,W=null,zuletzt=0;
+const esc=x=>String(x??'').replace(/[&<>"']/g,z=>'&#'+z.charCodeAt(0)+';');
+let marken=[];
+function beschriften(){
+  $('leiste').innerHTML=`<a href="#start" data-id="start" style="--f:#fff">${sym('M13 8a5 5 0 100 10 5 5 0 000-10zM13 1v3M13 22v3M1 13h3M22 13h3M4.500 4.500l2 2M19.500 19.500l2 2M4.500 21.500l2-2M19.500 6.500l2-2')}Start</a>`+C.map(c=>`<a href="#${c.id}" data-id="${c.id}" style="--f:${c.farbe}">${sym(esc(c.pfad))}${esc(c.kurz)}</a>`).join('');
+  $('planeten').innerHTML=C.map((c,i)=>`<a href="#${c.id}" data-i="${i}" draggable="false" style="--f:${c.farbe}" aria-label="${esc(c.name)}: ${esc(c.info)}"><span>${esc(c.kurz)}</span></a>`).join('');
+  marken=[...$('planeten').children];
+  $('logo').innerHTML=ich.logo?`<svg viewBox="${esc(ich.logo.box)}" fill-rule="evenodd" aria-hidden="true"><path d="${esc(ich.logo.d)}"/></svg>`:'';
+  if(ich.titel)document.title=ich.titel}
+// Namen und Adressen aus den eigenen Daten übernehmen
+async function einrichten(){try{const p=await Daten.holen('start');ich=p.docs.ich;p.docs.planeten.forEach((n,i)=>{if(C[i])Object.assign(C[i],n,{id:C[i].id,farbe:C[i].farbe})});beschriften();W?.zeichen(ich.zeichen);begruessen();if(!aktiv)vorne(Math.max(0,W?W.vorne():0));return true}catch(e){return e}}
+function vorne(i){const c=C[i];$('name').textContent=c.kurz;$('info').textContent=c.info;$('los').href='#'+c.id;$('los').setAttribute('aria-label',c.name+' öffnen');if(!aktiv)document.documentElement.style.setProperty('--a',c.farbe)}
+function begruessen(){const h=new Date().getHours(),n=heuteAuf().length;
+  const N=ich.name?', '+ich.name:'';$('gruss').textContent=h<5?'Noch wach'+N+'?':h<11?'Guten Morgen'+N:h<18?(ich.name?'Moin '+ich.name:'Moin'):'Guten Abend'+N;
+  if(!bereit)$('stand').textContent='Gesperrt';else $('stand').textContent=n===C.length?'Alle zehn unter Strom!':n+' von '+C.length+' unter Strom'}
+
+// Höchstens drei bleiben gleichzeitig geladen.
+const offen=new Map();
+function ersatz(c,text){if(!c.url){const d=document.createElement('div');d.className='ersatz';d.textContent=text;return d}const d=document.createElement('div');d.className='ersatz';const p=document.createElement('div');p.textContent=text;const a=document.createElement('a');a.href=c.url;a.target='_blank';a.rel='noopener';a.textContent=c.name+' öffnen';d.append(p,a);return d}
+async function laden(c){
+  const huelle=document.createElement('div');huelle.className='rahmen';huelle.append(ersatz(c,c.name+' wird geladen …'));$('buehne').append(huelle);
+  const o={huelle,scroll:0,griff:null,weg:false,text:'',am:Date.now()};offen.set(c.id,o);
+  try{const p=await Daten.holen(c.id);if(o.weg)return;const f=Daten.rahmen(c.id,p);f.title=c.name;o.fenster=f;huelle.replaceChildren(f);
+    const z=new Date(p.stand).toLocaleString('de-DE',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'});
+    o.text=(p.alter?p.grund+' Letzter Stand: ':'Stand ')+z+' Uhr. Nur zum Lesen.'}
+  catch(e){if(!o.weg){huelle.replaceChildren(ersatz(c,(e?.message||'Das hat nicht geklappt.')+' Das Original geht direkt auf.'));o.tot=true}}
+  if(aktiv===c.id)hinweis(o.text)}
+function schliessen(id){const o=offen.get(id);o.weg=true;try{o.griff?.remove?.()}catch(_){}o.huelle.remove();offen.delete(id)}
+
+
+function zeigen(){
+  const c=C.find(x=>x.id===location.hash.slice(1));
+  if(aktiv&&offen.has(aktiv))offen.get(aktiv).scroll=$('buehne').scrollTop;
+  $('start').hidden=!!c;$('center').hidden=!c;aktiv=c?.id||null;
+  for(const a of $('leiste').children){if(a.dataset.id===(c?.id||'start')){a.setAttribute('aria-current','page');a.parentNode.scrollTo({left:a.offsetLeft-a.parentNode.clientWidth/2+a.offsetWidth/2,behavior:ruhig?'auto':'smooth'})}else a.removeAttribute('aria-current')}
+  if(!c){begruessen();if(W){W.groesse();W.strom(heuteAuf());W.zu(zuletzt);W.an();vorne(W.vorne()<0?0:W.vorne());if(feiern){feiern=false;W.supernova()}}return}
+  W?.aus();zuletzt=C.indexOf(c);document.documentElement.style.setProperty('--a',c.farbe);
+  $('titel').textContent=c.name;hinweis('');$('einzeln').href=c.url;$('einzeln').setAttribute('aria-label',c.name+' einzeln öffnen');
+  const auf=heuteAuf();if(!auf.includes(c.id)){auf.push(c.id);feiern=auf.length===C.length;try{localStorage.setItem('module',JSON.stringify({tag:tag(),auf}))}catch(_){}}
+  if(offen.get(c.id)?.tot||offen.get(c.id)?.am<Date.now()-6e5)schliessen(c.id);
+  if(offen.has(c.id)){const o=offen.get(c.id);offen.delete(c.id);offen.set(c.id,o)}
+  else{laden(c);if(offen.size>3)schliessen(offen.keys().next().value)}
+  for(const [id,o] of offen)o.huelle.hidden=id!==c.id;
+  hinweis(offen.get(c.id).text)}
+
+// Vom Start aus fliegt die Kamera erst in den Planeten, dann geht das Center auf
+let fliegt=false;
+function zurueck(){fliegt=false;$('start').classList.remove('flug');begruessen();if(!W)return;W.strom(heuteAuf());W.zu(zuletzt);W.an();vorne(W.vorne()<0?0:W.vorne());if(feiern){feiern=false;W.supernova()}}
+addEventListener('pageshow',e=>{if(e.persisted)zurueck()});addEventListener('focus',()=>{if(fliegt)zurueck()});
+function landen(id){
+  if(!bereit){$('verbinden').click();return}
+  if(fliegt)return;const i=C.findIndex(c=>c.id===id),hin=()=>{fliegt=false;$('blitz').className='';void $('blitz').offsetWidth;$('blitz').className='an';location.hash=id};
+  if(!W||ruhig||aktiv||document.hidden){location.hash=id;return}
+  fliegt=true;document.documentElement.style.setProperty('--a',C[i].farbe);$('start').classList.add('flug');W.fliege(i,hin)}
+$('leiste').addEventListener('click',e=>{const id=e.target.closest('a')?.dataset.id;if(id&&!aktiv){e.preventDefault();if(id!=='start')landen(id)}});
+$('los').addEventListener('click',e=>{e.preventDefault();landen(C[W?W.vorne():0].id)});
+$('links').onclick=()=>W?.drehe(-1);$('rechts').onclick=()=>W?.drehe(1);
+let zug=null,gezogen=false;
+$('start').addEventListener('pointerdown',e=>{gezogen=false;if(!W||fliegt||zug||e.target.closest('#knopf,#verbinden'))return;zug={id:e.pointerId,x:e.clientX,x0:e.clientX,t:e.timeStamp,v:0}});
+addEventListener('pointermove',e=>{if(!zug||e.pointerId!==zug.id)return;const dx=e.clientX-zug.x;if(!gezogen&&Math.abs(e.clientX-zug.x0)<8)return;if(!gezogen){gezogen=true;W.greifen()}const dt=Math.max(1,e.timeStamp-zug.t);zug.v=zug.v*.6+dx/dt*400;zug.x=e.clientX;zug.t=e.timeStamp;W.ziehen(dx)});
+for(const n of['pointerup','pointercancel'])addEventListener(n,e=>{if(!zug||e.pointerId!==zug.id)return;if(gezogen)W.loslassen(e.timeStamp-zug.t>90?0:zug.v);zug=null});
+$('planeten').addEventListener('click',e=>{const a=e.target.closest('a');if(!a)return;e.preventDefault();if(gezogen)return;const i=+a.dataset.i;if(!W)return landen(C[i].id);i===W.vorne()?landen(C[i].id):W.zu(i)});
+addEventListener('keydown',e=>{if(!W||aktiv||e.metaKey||e.ctrlKey||e.altKey)return;if(e.key==='ArrowLeft')W.drehe(-1);if(e.key==='ArrowRight')W.drehe(1)});
+let rad=0;$('start').addEventListener('wheel',e=>{if(!W)return;e.preventDefault();rad+=e.deltaX+e.deltaY;if(Math.abs(rad)>60){W.drehe(Math.sign(rad));rad=0}},{passive:false});
+
+// Beschriftung folgt den Planeten, hinten blendet sie aus
+function folgen(){if(!aktiv&&W&&!document.hidden){const f=W.vorne();marken.forEach((m,i)=>{const o=W.ort(i),d=Math.max(44,o.r*2);m.style.cssText=`--f:${C[i].farbe};width:${d}px;height:${d}px;transform:translate(${o.x-d/2}px,${o.y-d/2}px);z-index:${o.t<.5?1:0}`;const l=m.firstChild,b=(l.b||=l.offsetWidth)/2+6;l.style.transform=`translateX(${Math.max(b,Math.min(innerWidth-b,o.x))-o.x}px)`;l.style.opacity=i===f||fliegt?0:Math.max(0,Math.min(1,(.5-o.t)*6))})}requestAnimationFrame(folgen)}
+
+addEventListener('hashchange',zeigen);
+document.addEventListener('visibilitychange',()=>{if(!W||aktiv)return;document.hidden?W.aus():zurueck()});
+try{Daten=await import('./daten.js');bereit=(await Daten.stand()).verbunden}catch(_){}beschriften();begruessen();if(bereit)await Promise.race([einrichten(),new Promise(r=>setTimeout(r,4000))]);knopfText();if(!bereit&&location.hash)history.replaceState(null,'',location.pathname);zeigen();vorne(0);if(aktiv)document.documentElement.style.setProperty('--a',C[zuletzt].farbe);
+try{const {welt}=await import('./welt.js');W=welt($('bild'),C,{ruhig,neu:vorne});new ResizeObserver(()=>{if(!aktiv)W.groesse()}).observe($('start'));
+  $('bild').addEventListener('webglcontextlost',()=>{W.aus();W=null;document.body.classList.add('flach');marken.forEach((m,i)=>m.style.cssText='--f:'+C[i].farbe)});
+  if(!aktiv){W.strom(heuteAuf());W.an()}if(ich.zeichen)W.zeichen(ich.zeichen);folgen()}
+catch(_){W=null;document.body.classList.add('flach')}
+
+// Daten verbinden
+function hinweis(t){$('hinweis').textContent=t;$('hinweis').hidden=!t}
+function knopfText(){$('verbinden').textContent=bereit?'Zugang verwalten':'Entsperren'}
+async function dialogZeigen(){const s=await Daten.stand();$('dform').hidden=s.verbunden;$('dcode').hidden=!s.verbunden;$('code').value=s.code;$('dstand').textContent='Dieses Gerät ist verbunden. Damit es die Daten entschlüsseln kann, muss es einmal freigegeben werden. Schick dafür den Gerätecode in deinen Chat.'}
+const meld=t=>$('dmeld').textContent=t;
+$('verbinden').onclick=async()=>{if(!Daten)return;meld('');try{await dialogZeigen();$('dlg').showModal()}catch(_){hinweis('')}};
+$('zu').onclick=()=>$('dlg').close();
+$('dform').onsubmit=async e=>{e.preventDefault();const b=e.submitter;if(b)b.disabled=true;meld('Wird geprüft …');try{await Daten.verbinden($('token').value,$('repo').value);$('token').value='';bereit=true;knopfText();await dialogZeigen();meld('Verbunden. Jetzt noch den Gerätecode in deinen Chat schicken.')}catch(x){meld(x?.message||'Das hat nicht geklappt.')}if(b)b.disabled=false};
+$('kopieren').onclick=async()=>{try{await navigator.clipboard.writeText($('code').value);meld('Kopiert. Füg ihn in deinem Chat ein.')}catch(_){$('code').select();meld('Bitte den markierten Code von Hand kopieren.')}};
+$('testen').onclick=async()=>{meld('Wird geprüft …');try{const r=await einrichten();meld(r===true?'Alles in Ordnung, deine Planeten sind da.':r.message)}catch(x){meld(x.message)}};
+$('trennen').onclick=async()=>{await Daten.trennen();for(const id of [...offen.keys()])schliessen(id);setTimeout(()=>location.replace(location.pathname),1500);meld('Schlüssel und Daten sind von diesem Gerät gelöscht.')};
+addEventListener('message',e=>{const o=offen.get(aktiv);if(!o?.fenster||e.source!==o.fenster.contentWindow)return;
+  if(e.data?.app==='nurLesen')hinweis('Hier nur zum Lesen. Abhaken und eintragen geht oben rechts im Original.');
+  if(e.data?.app==='link'){let u;try{u=new URL(String(e.data.url))}catch(_){return}const c=C.find(c=>c.url===u.href);if(c){location.hash=c.id;return}
+    if(u.protocol==='tel:'||u.protocol==='mailto:')location.href=u.href;else if(u.protocol==='https:'){const a=document.createElement('a');a.href=u.href;a.target='_blank';a.rel='noopener noreferrer';a.click()}}});
+
+</script></body></html>
