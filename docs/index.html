@@ -27,6 +27,7 @@ a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #fff;outli
 #frei{flex:1;min-height:210px;cursor:grab}#frei:active{cursor:grabbing}
 #kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px calc(14px + var(--u))}
 #kacheln a{display:grid;gap:1px;padding:9px 13px 10px;border-radius:16px;background:var(--glas);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px #ffffff21,inset 0 0 0 1px #ffffff14;transition:background .25s,transform .15s}
+#kacheln a:nth-child(11){grid-column:span 2}
 #kacheln a:active{transform:scale(.975)}
 #kacheln .n{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;font-weight:500}#kacheln svg.i{width:19px;height:19px}
 #kacheln .z{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
@@ -65,11 +66,11 @@ dialog button.los{background:var(--rot);color:#fff}
 #blitz.an{animation:blitz .4s ease-out}@keyframes blitz{0%{opacity:1}100%{opacity:0}}
 @media(min-width:700px){
  #oben{padding:calc(30px + var(--o)) 40px 0}#gruss{font-size:44px}#stand{font-size:17px}#logo svg{height:28px;margin-top:10px}
- #kacheln{grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;padding:0 40px calc(36px + var(--u))}#kacheln a{padding:15px 18px 16px;border-radius:20px}#kacheln .n{font-size:16px}#kacheln svg.i{width:23px;height:23px}
+ #kacheln{grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;padding:0 40px calc(36px + var(--u))}#kacheln a{padding:15px 18px 16px;border-radius:20px}#kacheln .n{font-size:16px}#kacheln svg.i{width:23px;height:23px}
  #kacheln .z{display:block}#kacheln b{display:block;font-size:28px;overflow:hidden;text-overflow:ellipsis}#kacheln small{display:block;font-size:15px}
  #leiste{justify-content:safe center}#kopf{padding-inline:20px}
 }
-@media(min-width:700px) and (max-width:1000px){#kacheln{padding-inline:20px;gap:8px}#kacheln a{padding:12px 13px}#kacheln .n{font-size:14px}#kacheln b{font-size:22px}#kacheln small{font-size:13px}}
+@media(min-width:700px) and (max-width:1150px){#kacheln{grid-template-columns:repeat(4,minmax(0,1fr));padding-inline:20px;gap:8px}#kacheln a{padding:12px 13px}#kacheln .n{font-size:14px}#kacheln b{font-size:22px}#kacheln small{font-size:13px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
 <canvas id="bild" aria-hidden="true"></canvas>
@@ -87,11 +88,11 @@ dialog button.los{background:var(--rot);color:#fff}
 <div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="abmelden" type="button">Abmelden</button></div></div>
 <p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button><button id="trennen" type="button">Gerät zurücksetzen</button></div></dialog>
 <script type="module">
-const V='68b6955e7ef1'; // setzt bauen.py ein
+const V='d25ffbd4a645'; // setzt bauen.py ein
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Neutrale Bereiche. Namen, Symbole, Adressen und Zahlen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
 const PUNKT='M13 5a8 8 0 100 16 8 8 0 000-16z';
-const C=Array.from({length:10},(_,i)=>({id:'p'+(i+1),kurz:'Modul '+(i+1),name:'Modul '+(i+1),url:'',pfad:PUNKT}));
+const C=Array.from({length:11},(_,i)=>({id:'p'+(i+1),kurz:'Modul '+(i+1),name:'Modul '+(i+1),url:'',pfad:PUNKT}));
 let ich={},stand=null;
 const sym=p=>`<svg class="i" viewBox="0 0 26 26" aria-hidden="true"><path d="${p}"/></svg>`;
 let Daten=null,bereit=false,eingerichtet=false,aktiv=null,W=null,zuletzt=1;
