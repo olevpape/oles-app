@@ -27,7 +27,6 @@ a{color:inherit;text-decoration:none}:focus-visible{outline:3px solid #fff;outli
 #frei{flex:1;min-height:210px;cursor:grab}#frei:active{cursor:grabbing}
 #kacheln{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:0 12px calc(14px + var(--u))}
 #kacheln a{display:grid;gap:1px;padding:9px 13px 10px;border-radius:16px;background:var(--glas);-webkit-backdrop-filter:blur(20px) saturate(1.4);backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 1px #ffffff21,inset 0 0 0 1px #ffffff14;transition:background .25s,transform .15s}
-#kacheln a:nth-child(11){grid-column:span 2}
 #kacheln a:active{transform:scale(.975)}
 #kacheln .n{display:flex;justify-content:space-between;align-items:center;color:var(--dim);font-size:14px;font-weight:500}#kacheln svg.i{width:19px;height:19px}
 #kacheln .z{display:flex;align-items:baseline;gap:7px;white-space:nowrap;overflow:hidden}
@@ -88,11 +87,11 @@ dialog button.los{background:var(--rot);color:#fff}
 <div id="dcode" hidden><p id="dstand"></p><label for="code">Gerätecode (nicht geheim, darf in den Chat)</label><textarea id="code" readonly></textarea><div class="reihe"><button id="kopieren" class="los" type="button">Gerätecode kopieren</button><button id="testen" type="button">Daten prüfen</button><button id="abmelden" type="button">Abmelden</button></div></div>
 <p id="dmeld" role="status"></p><div class="reihe"><button id="zu" type="button">Schließen</button><button id="trennen" type="button">Gerät zurücksetzen</button></div></dialog>
 <script type="module">
-const V='d25ffbd4a645'; // setzt bauen.py ein
+const V='bb37bdde5a40'; // setzt bauen.py ein
 const $=i=>document.getElementById(i),ruhig=matchMedia('(prefers-reduced-motion:reduce)').matches;
 // Neutrale Bereiche. Namen, Symbole, Adressen und Zahlen kommen erst nach dem Entsperren aus den verschlüsselten Daten.
 const PUNKT='M13 5a8 8 0 100 16 8 8 0 000-16z';
-const C=Array.from({length:11},(_,i)=>({id:'p'+(i+1),kurz:'Modul '+(i+1),name:'Modul '+(i+1),url:'',pfad:PUNKT}));
+const C=Array.from({length:12},(_,i)=>({id:'p'+(i+1),kurz:'Modul '+(i+1),name:'Modul '+(i+1),url:'',pfad:PUNKT}));
 let ich={},stand=null;
 const sym=p=>`<svg class="i" viewBox="0 0 26 26" aria-hidden="true"><path d="${p}"/></svg>`;
 let Daten=null,bereit=false,eingerichtet=false,aktiv=null,W=null,zuletzt=1;
@@ -120,6 +119,7 @@ function messen(){if(W&&!aktiv)W.groesse($('kacheln').hidden?130:$('kacheln').of
 const offen=new Map();
 function ersatz(c,text){if(!c.url){const d=document.createElement('div');d.className='ersatz';d.textContent=text;return d}const d=document.createElement('div');d.className='ersatz';const p=document.createElement('div');p.textContent=text;const a=document.createElement('a');a.href=c.url;a.target='_blank';a.rel='noopener';a.textContent=c.name+' öffnen';d.append(p,a);return d}
 async function laden(c){
+  if(c.extern){const huelle=document.createElement('div');huelle.className='rahmen';huelle.append(ersatz(c,'Dieser Bereich öffnet sich nur im Original.'));$('buehne').append(huelle);offen.set(c.id,{huelle,scroll:0,text:'',am:Date.now()});return}
   const huelle=document.createElement('div');huelle.className='rahmen';huelle.append(ersatz(c,c.name+' wird geladen …'));$('buehne').append(huelle);
   const o={huelle,scroll:0,griff:null,weg:false,text:'',am:Date.now()};offen.set(c.id,o);
   try{const p=await Daten.holen(c.id);if(o.weg)return;const f=Daten.rahmen(c.id,p);f.title=c.name;o.fenster=f;huelle.replaceChildren(f);
@@ -149,6 +149,7 @@ function zurueck(){fliegt=false;$('start').classList.remove('flug');if(bereit&&i
 addEventListener('pageshow',e=>{if(e.persisted)zurueck()});addEventListener('focus',()=>{if(fliegt)zurueck()});
 function landen(i){
   if(!bereit||!ich.name){$('verbinden').click();return}
+  if(C[i].extern){waehlen(i);const a=document.createElement('a');a.href=C[i].url;a.target='_blank';a.rel='noopener';a.click();return}
   if(fliegt)return;const id=C[i].id,hin=()=>{fliegt=false;$('blitz').className='';void $('blitz').offsetWidth;$('blitz').className='an';location.hash=id};
   waehlen(i);if(!W||ruhig||document.hidden){location.hash=id;return}
   fliegt=true;$('start').classList.add('flug');W.fliege(i,hin)}

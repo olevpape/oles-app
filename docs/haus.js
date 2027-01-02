@@ -1,4 +1,4 @@
-// Haus in der Dämmerung: elf Solarmodule auf dem Dach, eines je Bereich. Gezeichnet wird nur, wenn sich etwas bewegt.
+// Haus in der Dämmerung: zwölf Solarmodule auf dem Dach, eines je Bereich. Gezeichnet wird nur, wenn sich etwas bewegt.
 import * as T from './three.module.min.js';
 export function haus(canvas,{ruhig}){
   const r=new T.WebGLRenderer({canvas,antialias:true,powerPreference:'low-power'});r.toneMapping=T.ACESFilmicToneMapping;r.toneMappingExposure=1.15;r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;r.shadowMap.autoUpdate=false;r.shadowMap.needsUpdate=true;
@@ -30,11 +30,10 @@ export function haus(canvas,{ruhig}){
   const gf=new T.Mesh(gg,glas);gf.rotation.y=Math.PI/2;gf.position.x=L/2+.03;H.add(gf);
   for(const z of[-1.35,-.45,.45,1.35])box(.1,Math.abs(z)>1?2.9:3.5,.06,dun,L/2+.05,Math.abs(z)>1?1.62:1.92,z);box(.1,.07,2.75,dun,L/2+.05,2.3,0);
   // Dach und Module
-  // Das elfte Modul ist doppelt breit, so füllen elf Module genau zwei Reihen zu sechs Plätzen
-  const modul=(o,m,u,l,br=1)=>bild(256*br,190,x=>{x.fillStyle=verlauf(x,0,0,256*br,190,[[0,o],[.5,m],[1,u]]);x.fillRect(0,0,256*br,190);x.strokeStyle=l;x.lineWidth=1.5;for(let i=1;i<10*br;i++){x.beginPath();x.moveTo(i*25.6,0);x.lineTo(i*25.6,190);x.stroke()}for(let i=1;i<6;i++){x.lineWidth=i===3?3:1.5;x.beginPath();x.moveTo(0,i*31.7);x.lineTo(256*br,i*31.7);x.stroke()}x.strokeStyle='#05070c';x.lineWidth=8;x.strokeRect(0,0,256*br,190)});
-  const farben=[1,2].map(br=>[modul('#3d5684','#1c2d52','#111c36','#56709f',br),modul('#ff4a4f','#e30613','#a4000b','#ff8a8d',br)]),wi=Math.atan(dn/(Tf/2)),len=Math.hypot(dn,Tf/2)+.45,module=[];
+  const modul=(o,m,u,l)=>bild(256,190,x=>{x.fillStyle=verlauf(x,0,0,256,190,[[0,o],[.5,m],[1,u]]);x.fillRect(0,0,256,190);x.strokeStyle=l;x.lineWidth=1.5;for(let i=1;i<10;i++){x.beginPath();x.moveTo(i*25.6,0);x.lineTo(i*25.6,190);x.stroke()}for(let i=1;i<6;i++){x.lineWidth=i===3?3:1.5;x.beginPath();x.moveTo(0,i*31.7);x.lineTo(256,i*31.7);x.stroke()}x.strokeStyle='#05070c';x.lineWidth=8;x.strokeRect(0,0,256,190)});
+  const kalt=modul('#3d5684','#1c2d52','#111c36','#56709f'),rot=modul('#ff4a4f','#e30613','#a4000b','#ff8a8d'),wi=Math.atan(dn/(Tf/2)),len=Math.hypot(dn,Tf/2)+.45,module=[];
   for(const v of[1,-1]){const d=new T.Group();d.position.set(0,Hh+dn+.06,0);d.rotation.x=v*wi;H.add(d);box(L+.7,.14,len,dun,0,0,v*len/2,d);for(let i=0;i<=14;i++)box(.03,.05,len,dun,-(L+.7)/2+i*(L+.7)/14,.09,v*len/2,d);
-    if(v>0)for(let i=0;i<11;i++){const br=i>9?1:0,kalt=farben[br][0],m=box(1.4+br*1.47,.06,1.14,M('#fff',{map:kalt,emissiveMap:kalt,emissive:'#fff',emissiveIntensity:.4,roughness:.16,metalness:.35,envMapIntensity:1.6}),-3.675+(i%6+br*.5)*1.47,.16,.72+(i>5?1:0)*1.24,d);m.userData.i=i;module.push(m)}}
+    if(v>0)for(let i=0;i<12;i++){const m=box(1.4,.06,1.14,M('#fff',{map:kalt,emissiveMap:kalt,emissive:'#fff',emissiveIntensity:.4,roughness:.16,metalness:.35,envMapIntensity:1.6}),-3.675+(i%6)*1.47,.16,.72+(i>5?1:0)*1.24,d);m.userData.i=i;module.push(m)}}
   box(.5,.9,.5,dun,-2.6,4.5,-.7);
   // Terrasse aus Platten, Hecke, Bäume, Hügel, Sterne
   for(let i=0;i<9;i++)for(let j=0;j<3;j++)box(1.14,.1,.98,beton,-4.75+i*1.18,.0,Tf/2+.55+j*1.02);for(let i=0;i<2;i++)for(let j=0;j<5;j++)box(1.14,.1,.98,beton,L/2+.63+i*1.18,0,-2.05+j*1.02);
@@ -65,7 +64,7 @@ export function haus(canvas,{ruhig}){
     groesse(unten=0,oben=70){const k=canvas.getBoundingClientRect();if(!k.width)return;b=k.width;h=k.height;schub=(unten-oben)/2;r.setPixelRatio(Math.min(2,devicePixelRatio));r.setSize(b,h,false);if(aktiv)zeichnen()},
     an(){aktiv=true;flug=null;los()},aus(){aktiv=false},
     licht(an){lichtZiel=an?1:0;los()},
-    wahl(i){if(i===gewaehlt)return;gewaehlt=i;module.forEach((m,j)=>{const a=i===j,z=m.material;z.map=z.emissiveMap=farben[j>9?1:0][a?1:0];z.emissiveIntensity=a?1.1:.4});los()},
+    wahl(i){if(i===gewaehlt)return;gewaehlt=i;module.forEach((m,j)=>{const a=i===j,z=m.material;z.map=z.emissiveMap=a?rot:kalt;z.emissiveIntensity=a?1.1:.4});los()},
     fliege(i,hin){flug={i,t:0,hin};los()},
     greifen(){gegriffen=true;tempo=0;los()},ziehen(dx){winkel=klemme(winkel-dx/b*1.5)},loslassen(v){gegriffen=false;tempo=ruhig?0:-v/b*1.5;los()},
     treffer(x,y){const k=canvas.getBoundingClientRect(),c=new T.Raycaster();c.setFromCamera(new T.Vector2((x-k.left)/k.width*2-1,1-(y-k.top)/k.height*2),cam);const t=c.intersectObjects(module)[0];return t?t.object.userData.i:-1}}}
