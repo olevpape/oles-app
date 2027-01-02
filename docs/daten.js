@@ -48,7 +48,8 @@ export async function holen(id){const z=offen;if(!z)throw new Fehler('Bitte zuer
   catch(e){if(!h||!offen)throw e;alter=true;grund=e.message}
   return{...await auf(id,h),alter,grund}}
 // Die geladene Seite läuft abgeschottet: Sie sieht nur ihre eigenen Daten, nie den Schlüssel.
-const ERSATZ=function(D,N){const S={},sn=p=>({id:p.split('/').pop(),exists:p in D,data:()=>D[p],metadata:{fromCache:false}}),ist=(k,c)=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/'),kol=c=>{const docs=Object.keys(D).filter(k=>ist(k,c)).map(sn);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}},nein=async()=>{parent.postMessage({app:'nurLesen'},'*');throw new Error('nur lesen')};
+const ERSATZ=function(D,N){{const P=CanvasRenderingContext2D.prototype,g=P.createRadialGradient,b=P.arc,m=Math.max;P.createRadialGradient=function(x,y,r,u,v,q){return g.call(this,x,y,m(0,r),u,v,m(0,q))};P.arc=function(x,y,r,...w){return b.call(this,x,y,m(0,r),...w)}} // verborgene Rahmen haben Höhe 0, daraus würden negative Radien
+  const S={},sn=p=>({id:p.split('/').pop(),exists:p in D,data:()=>D[p],metadata:{fromCache:false}}),ist=(k,c)=>k.startsWith(c+'/')&&!k.slice(c.length+1).includes('/'),kol=c=>{const docs=Object.keys(D).filter(k=>ist(k,c)).map(sn);return{docs,size:docs.length,empty:!docs.length,metadata:{fromCache:false}}},nein=async()=>{parent.postMessage({app:'nurLesen'},'*');throw new Error('nur lesen')};
   const an=f=>g=>{const t=setTimeout(()=>g(f()));return()=>clearTimeout(t)};
   const db={doc:p=>({id:p.split('/').pop(),get:async()=>sn(p),onSnapshot:an(()=>sn(p)),set:nein,update:nein,delete:nein}),collection:c=>({get:async()=>kol(c),onSnapshot:an(()=>kol(c)),add:nein,doc:i=>db.doc(c+'/'+i)})};
   window[N]={use:async n=>n==='db'?db:null};
